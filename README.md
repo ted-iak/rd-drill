@@ -2,6 +2,8 @@
 
 Training tools for FPV race directors to practise with **FPVTrackside** without real pilots.
 
+**Open the drill deck on your phone: https://ted-iak.github.io/rd-drill/**
+
 - **`index.html`** is a mobile drill deck. It has 28 scenario cards across five categories: timing faults, race control, exits and entries, quads and channels, and field conditions. Each card has the situation, an operator script, what the race director should do, and a debrief. It is one self-contained page; open it in any browser or host it with GitHub Pages. The *Sim setup* tab explains how to run practice races with no pilots.
 - **`solo_operator.py`** is an automated race operator for FPVTrackside's **Dummy** timer, for solo practice. It is a single Python file that needs only the standard library.
   - **Heat mode:** it fires the Dummy timer's Alt+Numpad keys to simulate pilots lapping and hides one fault in each heat (ghost lap, missed lap, crash, a lane missing laps, timer blackout, crossed lanes). After the heat it says what happened and grades your corrections.
