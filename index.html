@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD Drill Deck</title>
+<meta name="claude:search" content="A deck of practice drills for FPV drone race directors, for use on a phone. Draw a random scenario card about timing faults, race control, pilot exits and entries, quad and channel swaps, or field conditions, run it in a simulated race, then reveal the operator script and the debrief. Works like a flashcard or tabletop-exercise deck in caution yellow and black, with a setup guide for running practice races without real pilots and a copyable Python script that acts as a hidden race operator for the timer and grades a race-day setup drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday training tool, brisk, trackside
+   IDEA a laminated race-control drill card pulled from a clipboard deck
+   PICTURE the current card, large, category stripe and difficulty pips, sections that unfold
+   COLOUR caution yellow band, black ink, white card; category inks for stripes
+   TYPE Barlow Condensed 700 display + Barlow text
+   LAYOUT one column: band with title and filters, card, actions; setup as a second view */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e6,#14130f);--ink:light-dark(#111,#f1efe6);--card:light-dark(#fff,#211f19);--line:light-dark(#111,#4a463a);--mute:light-dark(#555,#b4ae9c);--y:#ffd200;--soft:light-dark(#faf7ea,#2a2820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.top{background:var(--y);color:#111;padding:14px max(16px,4vw) 12px;border-bottom:3px solid #111}
+.top .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 auto}
+.top h1{font-size:clamp(30px,6vw,42px)}
+.nav{display:flex;gap:6px}
+.nav a{color:#111;text-decoration:none;font-weight:600;padding:8px 12px;border:2px solid #111;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.nav a[aria-current=page]{background:#111;color:var(--y)}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,4vw) 48px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{font:600 14px Barlow,sans-serif;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{opacity:.45}
+.chip:focus-visible,.btn:focus-visible,summary:focus-visible,.nav a:focus-visible{outline:3px solid #0057ff;outline-offset:2px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.bar{height:8px;background:var(--soft);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.bar b{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+.card{background:var(--card);border:3px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:6px 6px 0 var(--line)}
+.stripe{background:var(--c);color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;font:700 17px "Barlow Condensed",sans-serif}
+.pips{display:flex;gap:4px}.pips span{width:12px;height:12px;border:2px solid #fff;border-radius:2px}.pips span.on{background:#fff}
+.body{padding:16px 18px 18px}
+.card h2{font-size:clamp(28px,6vw,38px);margin:2px 0 10px}
+.see{font-size:17px;margin:0 0 12px}
+.setup{font-size:14px;color:var(--mute);margin:0 0 12px}
+details.sec{border-top:2px dashed color-mix(in srgb,var(--line) 50%,transparent);padding:4px 0}
+details.sec>summary{cursor:pointer;font:700 19px "Barlow Condensed",sans-serif;padding:10px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between}
+details.sec>summary::after{content:"+";font-size:22px}
+details.sec[open]>summary::after{content:"–"}
+details.sec ul,details.sec ol{margin:0 0 10px;padding-left:22px}
+details.sec li{margin:4px 0}
+.op{background:var(--soft);border-radius:8px;padding:2px 12px}
+kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;white-space:nowrap}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.btn{font:700 18px "Barlow Condensed",sans-serif;border:3px solid var(--line);border-radius:10px;min-height:52px;cursor:pointer;background:var(--card);color:var(--ink)}
+.btn.draw{background:#111;color:var(--y);border-color:#111}
+.btn.ok[aria-pressed=true]{background:#0a7d3e;color:#fff;border-color:#0a7d3e}
+.btn.work[aria-pressed=true]{background:#e10600;color:#fff;border-color:#e10600}
+.empty{padding:28px 18px;text-align:center;color:var(--mute)}
+.list{margin-top:26px}
+.list summary{font:700 20px "Barlow Condensed",sans-serif;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.list ol{list-style:none;padding:0;margin:6px 0 0}
+.list li button{all:unset;cursor:pointer;display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:9px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);min-height:44px}
+.list li button:focus-visible{outline:3px solid #0057ff}
+.list .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.list .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+#setup h2{font-size:clamp(30px,6vw,40px);margin:6px 0 8px}
+#setup h3{font-size:22px;margin:22px 0 6px}
+#setup .opt{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+#setup .opt.rec{border-width:3px;box-shadow:5px 5px 0 var(--y)}
+#setup .tag{display:inline-block;font:700 14px Barlow,sans-serif;background:var(--y);color:#111;border-radius:4px;padding:0 6px;margin-left:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);vertical-align:top}
+code{overflow-wrap:anywhere;font-size:14px}
+[hidden]{display:none!important}
+details.code{margin-top:10px}
+details.code summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#script{max-height:420px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;line-height:1.45;margin-top:8px}
+#script code{overflow-wrap:normal;font-size:inherit}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{border-top:1px solid color-mix(in srgb,var(--line) 20%,transparent)}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer}
+.checks input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#111}
+.checks input:checked+*,.checks label:has(input:checked){color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.card.deal{animation:deal .28s ease-out}}
+@keyframes deal{from{transform:translateY(14px) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:600px){.acts{grid-template-columns:1fr 1fr}.acts .draw{grid-column:1/-1;order:-1}.card{box-shadow:4px 4px 0 var(--line)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1>RD Drill Deck</h1>
+<nav class="nav"><a href="#deck" id="nDeck">Deck</a><a href="#setup" id="nSetup">Sim setup</a></nav></div></header>
+
+<main id="deck">
+  <div class="filters" id="cats" aria-label="Categories"></div>
+  <div class="filters" id="lvls" aria-label="Difficulty"></div>
+  <div class="meta"><span id="count"></span><span id="score"></span></div>
+  <div class="bar" aria-hidden="true"><b id="prog"></b></div>
+  <div id="slot"></div>
+  <div class="acts">
+    <button class="btn work" id="bWork" aria-pressed="false">Needs work</button>
+    <button class="btn ok" id="bOk" aria-pressed="false">Handled</button>
+    <button class="btn draw" id="bDraw">Draw card</button>
+  </div>
+  <details class="list"><summary>All cards</summary><ol id="all"></ol></details>
+  <p class="note">Debriefs follow general MultiGP-style practice and are not rule citations. Check your chapter's current MultiGP rulebook and announce any house rules before the event. Your marks are saved in this browser only. <button class="chip" id="bReset" style="margin-top:6px">Clear marks</button></p>
+</main>
+
+<main id="setup" hidden>
+  <h2>Running a race with no pilots</h2>
+  <p>Each card needs a race that's actually running in FPVTrackside, so the trainee works the real screens. Below are four ways to produce laps without pilots, plus a drill for building a race day. The FPVTrackside details below come from its open-source code and manual (FPVTracksideCore on GitHub, read December 2026). None of it has been tested on a live install.</p>
+
+  <div class="opt rec" id="firstrun"><h3>First run checklist</h3>
+  <p>Tick each step as you go. Your ticks are saved in this browser only.</p>
+  <ul class="checks" id="checks">
+    <li><label><input type="checkbox" data-k="fr1"><span>Install FPVTrackside on the Windows race laptop and open an event.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr2"><span>Timing settings → <b>Add</b> → <b>Dummy</b>. Leave "Generate random laps" off and keyboard shortcuts on (the default).</span></label></li>
+    <li><label><input type="checkbox" data-k="fr3"><span>Settings → Web → tick <b>Auto start HTTP Server</b>, then restart FPVTrackside.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr4"><span>Open <code>http://localhost:8080/api/v1/docs</code> on the laptop and check that the API console loads.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr5"><span>Install Python 3, copy the script from below and save it as <code>solo_operator.py</code>.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr6"><span>Run <code>python solo_operator.py --check</code>. It checks the API and that a Dummy timer is set up and connected.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr7"><span>Run <code>python solo_operator.py --test-keys</code>, start a race and click into FPVTrackside. One lap should appear.</span></label></li>
+    <li><label><input type="checkbox" data-k="fr8"><span>Do one race setup drill, then fly a heat with the scripted operator at level 1.</span></label></li>
+  </ul></div>
+
+  <div class="opt rec"><h3>A. Dummy timer and a human operator <span class="tag">Recommended</span></h3>
+  <ol>
+    <li>In FPVTrackside, open the timing system settings, press <b>Add</b> and choose the <b>Dummy</b> timer.</li>
+    <li>Leave <b>Generate random laps</b> off, which is the default. Set <b>Receivers</b> to the number of lanes you need (default is 8).</li>
+    <li>With random laps off, the Dummy timer only records a lap when someone presses <kbd>Alt</kbd>+<kbd>Numpad 0–9</kbd>. Each key fires a crossing for one receiver. Check which key maps to which lane before you start.</li>
+    <li>Plug a cheap USB numpad into the race laptop and hand it to the operator. The operator watches a phone stopwatch and fires a lap every 12–18 seconds per lane, following the card's operator script.</li>
+  </ol>
+  <p>Why this one: the operator controls exactly when a lap is missed, doubled or dropped, so each drill comes out the way the card intends. The trainee should not see the operator script. Numpad 0 fires the first lane the timer is listening on, Numpad 1 the second, and so on (confirmed in the Dummy timer's source).</p></div>
+
+  <div class="opt rec"><h3>A, automated: scripted operator <span class="tag">Solo</span></h3>
+  <p>A Python script on the race laptop plays the operator from option A. It presses the Dummy timer's Alt+Numpad keys to simulate pilots lapping, and secretly works one fault into each heat. When the heat ends it tells you what it did, then checks your corrections.</p>
+  <ol>
+    <li>Set up the Dummy timer as in option A, with random laps off.</li>
+    <li>Turn on FPVTrackside's web server. In Settings → Web there are two checkboxes:
+      <ul>
+        <li><b>Auto start HTTP Server</b>. The script needs this one.</li>
+        <li><b>HTTP Server race controls enabled</b>. This lets the API start and stop races. The script never does, so it doesn't need it. Requests from other devices still need a login.</li>
+      </ul>
+      Restart FPVTrackside, then open <code>http://localhost:8080/api/v1/docs</code> on the race laptop. If the API console loads, you're set. If plain <code>http://localhost:8080/</code> loads but the console doesn't, your FPVTrackside build is too old to have the API; use <code>--no-api</code>.
+      <br>The script uses the API to detect when a race starts and ends, read pilot names and lap counts, and grade your fixes. It only reads from the API and never adds laps through it.</li>
+    <li>Install Python 3 on the race laptop; the script needs nothing beyond the standard library. Copy the script from below and save it as <code>solo_operator.py</code>.</li>
+    <li>Check that the keys work: run <code>python solo_operator.py --test-keys</code>, start a race and click into FPVTrackside. Within 5 seconds one lap should appear on the first lane.</li>
+    <li>Run <code>python solo_operator.py --level 2</code> (levels 1–3). Select and start races as usual. After each heat, make your corrections, then press Enter in the script window to be graded.</li>
+  </ol>
+  <div class="scroll"><table>
+    <tr><th>Level</th><th>Possible hidden faults</th></tr>
+    <tr><td>1</td><td>Clean heat, ghost lap, missed lap, crash out</td></tr>
+    <tr><td>2</td><td>Level 1, plus a lane that misses every other lap and a 15–25 s timer blackout</td></tr>
+    <tr><td>3</td><td>Ghost lap, missed lap, lane missing laps, blackout, crossed lanes; sometimes two faults at once</td></tr>
+  </table></div>
+  <p><b>Why key presses and not the API:</b> FPVTrackside's source stamps laps added through the API as "Manual", which would give the fault away. Key presses produce ordinary Dummy timer crossings that look like real timer data.</p>
+  <p><b>Caveats:</b></p>
+  <ul>
+    <li>Checked on a real FPVTrackside install: the key test and the no-API mode both work, and the API console loads. The API mode (automatic start detection and grading) has so far been tested only against a simulated copy of the API.</li>
+    <li>The script sends key presses only while FPVTrackside is the window in front. If another window is in front, it skips the lap and prints a warning.</li>
+    <li>Windows types special characters for Alt+Numpad combinations. Keep the cursor out of FPVTrackside's text fields during a heat.</li>
+    <li>If your build has no web API, run <code>--no-api --pilots 4 --laps 3</code>. You then press Enter in the script window as each race starts, and there's no automatic grading.</li>
+    <li>Results are logged to <code>drill_log.csv</code>.</li>
+  </ul>
+  <details class="code"><summary>Show script (solo_operator.py)</summary>
+    <button class="chip" id="bCopy" type="button">Copy script</button> <span id="copyMsg" class="note"></span>
+    <pre id="script"><code>#!/usr/bin/env python3
+"""
+RD Drill Deck - solo operator for FPVTrackside's Dummy timer.
+
+Plays the part of the human operator: for each heat it fires the Dummy
+timer's Alt+Numpad keys to simulate pilots lapping, and secretly works one
+fault into the heat (a ghost lap, a missed lap, a crash, a timer blackout,
+crossed lanes ...). When the heat ends it tells you what it did and checks
+whether you corrected it.
+
+Requirements
+  * Windows, Python 3.8+ (standard library only).
+  * FPVTrackside with the Dummy timer: "Generate Random Laps" OFF,
+    "Generate From Keyboard Shortcuts" ON (default).
+  * Optional but recommended: FPVTrackside's web server on
+    (Settings -&gt; Web -&gt; Auto start HTTP Server). The script then detects race
+    start/end, pilot names and lap count by itself, and grades your fixes.
+    Reading the API needs no login from the same machine.
+
+Usage
+  python solo_operator.py                 # watch FPVTrackside, run every heat
+  python solo_operator.py --level 3       # harder faults
+  python solo_operator.py --test-keys     # fire one lap on slot 0 to check setup
+  python solo_operator.py --no-api --pilots 4 --laps 3   # no web server
+  python solo_operator.py --dry-run --no-api --pilots 4  # print the plan only
+  python solo_operator.py --check         # is everything set up?
+  python solo_operator.py --setup-drill   # race-setup drill: build an event, get graded
+  python solo_operator.py --regrade       # grade the same brief again
+
+Keep the FPVTrackside window in front while a heat runs: the key presses go to
+whatever window has focus, so the script skips them if anything else does.
+"""
+import argparse, json, random, sys, time, urllib.request, urllib.error
+from datetime import datetime
+
+# ---------------------------------------------------------------- keys ----
+IS_WIN = sys.platform.startswith("win")
+if IS_WIN:
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    VK_MENU, VK_NUMPAD0, KEYUP = 0x12, 0x60, 0x0002
+
+    class KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wintypes.WORD), ("wScan", wintypes.WORD), ("dwFlags", wintypes.DWORD),
+                    ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class _U(ctypes.Union):
+        _fields_ = [("ki", KEYBDINPUT), ("pad", ctypes.c_byte * 32)]
+
+    class INPUT(ctypes.Structure):
+        _fields_ = [("type", wintypes.DWORD), ("u", _U)]
+
+    def _key(vk, up=False):
+        i = INPUT(type=1)
+        i.u.ki = KEYBDINPUT(vk, 0, KEYUP if up else 0, 0, 0)
+        user32.SendInput(1, ctypes.byref(i), ctypes.sizeof(INPUT))
+
+    def foreground_title():
+        h = user32.GetForegroundWindow()
+        n = user32.GetWindowTextLengthW(h)
+        buf = ctypes.create_unicode_buffer(n + 1)
+        user32.GetWindowTextW(h, buf, n + 1)
+        return buf.value
+
+
+def press(slot, args):
+    """Alt+Numpad&lt;slot&gt;. Dummy polls the keyboard every 100 ms, so hold ~180 ms."""
+    if args.dry_run or not IS_WIN:
+        return True
+    title = foreground_title()
+    if args.window.lower() not in title.lower():
+        print(f"   ! skipped a key press: '{title or 'unknown window'}' has focus, not FPVTrackside")
+        return False
+    _key(VK_MENU); _key(VK_NUMPAD0 + slot)
+    time.sleep(0.18)
+    _key(VK_NUMPAD0 + slot, up=True); _key(VK_MENU, up=True)
+    return True
+
+
+# ----------------------------------------------------------------- api ----
+class Api:
+    def __init__(self, base):
+        self.base = base.rstrip("/") + "/api/v1"
+
+    def get(self, path):
+        with urllib.request.urlopen(self.base + path, timeout=3) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    def alive(self):
+        try:
+            self.get("/race-control"); return True
+        except Exception:
+            return False
+
+
+# ------------------------------------------------------------- faults -----
+# Each fault edits the heat's plan: a list of [time_s, slot, tag] presses.
+# The text after the heat says what happened and what a good RD does.
+
+def pick(p, c, need=3):
+    """A slot no other fault has touched, with at least `need` crossings left."""
+    ok = [s for s in c["slots"] if s not in c["used"] and sum(1 for e in p if e[1] == s) &gt;= need]
+    s = random.choice(ok) if ok else max(c["slots"], key=lambda x: sum(1 for e in p if e[1] == x))
+    c["used"].add(s)
+    return s
+
+
+def f_clean(p, c):
+    return None
+
+def f_ghost(p, c):
+    s = pick(p, c)
+    laps = [e for e in p if e[1] == s]
+    if len(laps) &lt; 3: return None
+    k = random.randint(1, max(1, len(laps) - 2))
+    gap = max(c["minlap"] + 0.5, c["lap"] * random.uniform(0.3, 0.55))   # must beat the min-lap filter
+    t = laps[k][0] + gap
+    p.append([t, s, "ghost"])
+    return dict(kind="ghost", slot=s, t=t,
+                what=f"Ghost lap: an extra crossing about {t - laps[k][0]:.1f} s after a real lap.",
+                fix="Throw out the false crossing (Ctrl-click the impossible lap).")
+
+def f_missed(p, c):
+    s = pick(p, c)
+    laps = [e for e in p if e[1] == s]
+    if len(laps) &lt; 3: return None
+    k = random.randint(1, len(laps) - 2) if len(laps) &gt; 2 else len(laps) - 1
+    e = laps[k]; p.remove(e)
+    return dict(kind="missed", slot=s, t=e[0],
+                what=f"Missed lap: the timer swallowed a crossing at {e[0]:.1f} s.",
+                fix="Confirm by spotter/video, then add the lap at about that time.")
+
+def f_intermittent(p, c):
+    s = pick(p, c)
+    laps = [e for e in p if e[1] == s]
+    if len(laps) &lt; 3: return None
+    gone = laps[2::2]
+    for e in gone: p.remove(e)
+    return dict(kind="intermittent", slot=s, t=gone[0][0] if gone else 0, n=len(gone), times=[e[0] for e in gone],
+                what=f"Intermittent lane: every other lap from lap 2 dropped ({len(gone)} missing).",
+                fix="Add the missing laps after the heat, and check the quad's VTX (pit mode / power) before its next heat.")
+
+def f_crash(p, c):
+    s = pick(p, c)
+    laps = [e for e in p if e[1] == s]
+    if len(laps) &lt; 3: return None
+    k = random.randint(1, max(1, len(laps) - 2))
+    for e in laps[k + 1:]: p.remove(e)
+    return dict(kind="crash", slot=s, t=laps[k][0],
+                what=f"Crash out: pilot went down after {laps[k][0]:.1f} s and stopped lapping.",
+                fix="Nothing to correct: laps completed stand. No retrieval until the heat is over and everything is disarmed.")
+
+def f_blackout(p, c):
+    t0 = c["dur"] * random.uniform(0.25, 0.45); t1 = t0 + random.uniform(15, 25)
+    gone = [e for e in p if t0 &lt;= e[0] &lt; t1]
+    for e in gone: p.remove(e)
+    return dict(kind="blackout", slot=None, t=t0, t1=t1, n=len(gone),
+                what=f"Timer blackout: every lane went silent from {t0:.0f} s to {t1:.0f} s ({len(gone)} crossings lost).",
+                fix="Decide quickly: re-fly (usual), or reconstruct from video under a pre-announced rule. Announce it.")
+
+def f_crossed(p, c):
+    if len(c["slots"]) &lt; 2: return f_missed(p, c)
+    a, b = random.sample(c["slots"], 2)
+    c["used"].update((a, b))
+    for e in [e for e in p if e[1] == b][1:]: p.remove(e)          # b crashes after the holeshot
+    for e in [e for e in p if e[1] == a][1:]: e[1] = b             # a's laps land on b's lane
+    return dict(kind="crossed", slot=a, slot2=b, t=0,
+                what=f"Crossed lanes: slot {a}'s pilot kept flying but their laps landed on slot {b}, whose pilot crashed at the start.",
+                fix="Spot the 'crashed pilot still scoring' tell. After the heat move the laps across (invalidate on one, add on the other) and fix the channel/VTX cause.")
+
+LEVELS = {1: [f_clean, f_ghost, f_missed, f_crash],
+          2: [f_clean, f_ghost, f_missed, f_crash, f_intermittent, f_blackout],
+          3: [f_ghost, f_missed, f_intermittent, f_blackout, f_crossed]}
+
+
+def build_plan(n, laps, lap_s, spread, level, minlap=0.0):
+    slots = list(range(n))
+    plan = []
+    for s in slots:
+        pace = lap_s * random.uniform(0.9, 1.12)
+        t = random.uniform(3.0, 6.0)                       # holeshot
+        plan.append([t, s, "lap"])
+        for _ in range(laps):
+            t += max(lap_s * 0.6, random.gauss(pace, spread * 0.35))
+            plan.append([t, s, "lap"])
+    ctx = dict(slots=slots, dur=max(e[0] for e in plan), lap=lap_s, minlap=minlap, used=set())
+    faults = [random.choice(LEVELS[level])(plan, ctx)]
+    if level == 3 and random.random() &lt; 0.35:              # sometimes two at once
+        f2 = random.choice([f_ghost, f_missed, f_crash])(plan, ctx)
+        faults.append(f2)
+    plan.sort(key=lambda e: e[0])
+    return plan, [f for f in faults if f]
+
+
+# ------------------------------------------------------------ grading -----
+def grade(api, race_id, faults, presses, names):
+    """Match our key presses to FPVTrackside's crossings and check the fixes."""
+    try:
+        dets = api.get(f"/races/{race_id}/detections")
+    except Exception as e:
+        print(f"   (could not read crossings to grade: {e})"); return
+    lap_dets = [d for d in dets if d.get("isLapEnd")]
+    dummy = [d for d in lap_dets if d.get("timingSystemType") != "Manual"]
+
+    def hit(t):
+        # Dummy stamps a crossing at its next 100 ms keyboard poll after the press.
+        c = [d for d in dummy if -0.15 &lt;= d["raceTimeMs"] / 1000 - t &lt;= 0.45]
+        return min(c, key=lambda d: abs(d["raceTimeMs"] / 1000 - t - 0.1)) if c else None
+
+    votes = {}
+    for t, s, tag in presses:
+        d = hit(t)
+        if d and tag == "lap":
+            v = votes.setdefault(s, {}); v[d["pilotId"]] = v.get(d["pilotId"], 0) + 1
+    slot_pilot = {s: max(v, key=v.get) for s, v in votes.items()}
+    who = lambda s: names.get(slot_pilot.get(s), f"slot {s}")
+
+    def manual_near(pid, t, tol=4.0):
+        return [d for d in lap_dets if d["pilotId"] == pid and d.get("timingSystemType") == "Manual"
+                and d.get("valid") and abs(d["raceTimeMs"] / 1000 - t) &lt;= tol]
+
+    for f in faults:
+        k, s = f["kind"], f.get("slot")
+        pid = slot_pilot.get(s)
+        if k == "ghost":
+            g = [t for t, ps, tag in presses if tag == "ghost" and ps == s]
+            d = hit(g[0]) if g else None
+            if d is None:
+                print(f"   (ghost on {who(s)} not found in the crossings; was FPVTrackside focused?)")
+            elif not d.get("valid") and d.get("validityType") == "Auto":
+                print(f"   Graded: ghost on {who(s)} was filtered by FPVTrackside itself (min lap time), not by you")
+            else:
+                ok = not d.get("valid")
+                print(f"   Graded: ghost on {who(s)} {'was thrown out  [OK]' if ok else 'still counts  [MISSED]'}")
+        elif k == "missed" and pid:
+            ok = bool(manual_near(pid, f["t"]))
+            print(f"   Graded: missed lap for {who(s)} {'was added back  [OK]' if ok else 'not added  [MISSED]'}")
+        elif k == "intermittent" and pid:
+            got = sum(1 for t in f["times"] if manual_near(pid, t))
+            print(f"   Graded: {got} of {f['n']} dropped laps added back for {who(s)}  [{'OK' if got == f['n'] else 'PARTIAL' if got else 'MISSED'}]")
+        elif k == "crash" and pid:
+            extra = [d for d in lap_dets if d["pilotId"] == pid and d.get("timingSystemType") == "Manual"]
+            print(f"   Graded: {who(s)} {'no laps invented  [OK]' if not extra else 'had laps added after crashing  [OVER-CORRECTED]'}")
+        elif k == "blackout":
+            added = [d for d in lap_dets if d.get("timingSystemType") == "Manual"
+                     and f["t"] - 2 &lt;= d["raceTimeMs"] / 1000 &lt;= f["t1"] + 2]
+            print(f"   Graded: {len(added)} of {f['n']} lost crossings re-entered. (A re-fly is also a correct answer.)")
+        else:
+            print(f"   (no automatic grade for {k}; check it by eye)")
+    if slot_pilot:
+        print("   Slots: " + ", ".join(f"{s}={who(s)}" for s in sorted(slot_pilot)))
+
+
+# --------------------------------------------------------------- main -----
+def run_heat(args, api):
+    """Wait for a race to start, fly it, then debrief. Returns False to stop."""
+    names, race_id, n, laps = {}, None, args.pilots, args.laps
+    if api:
+        while True:
+            st = api.get("/race-control")
+            if st["state"] == "running": break
+            time.sleep(0.1)
+        start = time.time() - st["elapsedSeconds"]
+        race = st.get("currentRace") or {}
+        race_id = race.get("id")
+        pilots = race.get("pilots") or []
+        names = {p["pilotId"]: p["name"] for p in pilots}
+        n = len(pilots) or n
+        laps = race.get("targetLaps") or laps
+        print(f"\n&gt;&gt; {race.get('name', 'Race')} started: {', '.join(names.values())}. Fault hidden. Fly it.")
+    else:
+        input(f"\n&gt;&gt; {n} pilots, {laps} laps armed. Press Enter as you start the race, then click into FPVTrackside... ")
+        start = time.time()
+
+    minlap = 0.0
+    if api:
+        try: minlap = float(api.get("/event").get("minLapTimeSeconds") or 0)
+        except Exception: pass
+    plan, faults = build_plan(n, laps, args.lap, args.spread, args.level, minlap)
+    if args.dry_run:
+        for t, s, tag in plan: print(f"   {t:6.1f}s  slot {s}  {tag}")
+
+    presses, last_poll, stopped = [], 0.0, False
+    for t, s, tag in plan:
+        while not stopped and time.time() - start &lt; t:
+            time.sleep(0.02)
+            if api and time.time() - last_poll &gt; 0.5:
+                last_poll = time.time()
+                try:
+                    stopped = api.get("/race-control")["state"] != "running"
+                except Exception:
+                    pass
+        if stopped:
+            print("   Race stopped."); break
+        sent_at = time.time() - start
+        if press(s, args):
+            presses.append((sent_at, s, tag))
+
+    if api:
+        while api.get("/race-control")["state"] == "running":
+            time.sleep(0.5)
+
+    print("\n== What happened")
+    for f in faults:
+        print(f" * {f['what']}\n   Expected: {f['fix']}")
+    if not faults:
+        print(" * Clean heat: nothing was wrong. Did you change anything you shouldn't have?")
+    if api and race_id and not args.dry_run:
+        input("\nMake your corrections in FPVTrackside, then press Enter to grade... ")
+        grade(api, race_id, faults, presses, names)
+    with open(args.log, "a", encoding="utf-8") as fh:
+        kinds = "+".join(f["kind"] for f in faults) or "clean"
+        fh.write(f"{datetime.now():%Y-%m-%d %H:%M},{n} pilots,level {args.level},{kinds}\n")
+
+# ------------------------------------------------------ setup check -----
+def setup_check(args):
+    """--check: is everything in place for the drills?"""
+    ok = True
+    def line(good, text, fix=""):
+        nonlocal ok
+        ok &amp;= good
+        print(f" {'OK ' if good else 'FIX'}  {text}" + (f"\n       -&gt; {fix}" if fix and not good else ""))
+    print("Checking the drill setup...\n")
+    line(sys.version_info &gt;= (3, 8), f"Python {sys.version.split()[0]}", "Install Python 3.8 or newer.")
+    line(IS_WIN, f"Operating system: {sys.platform}", "Key presses only work on Windows; setup and grading still work.")
+    api = Api(args.host)
+    if not api.alive():
+        line(False, f"FPVTrackside web API at {args.host}",
+             "Settings -&gt; Web -&gt; tick 'Auto start HTTP Server', restart FPVTrackside. If http://localhost:8080/ "
+             "loads but /api/v1/docs doesn't, your FPVTrackside is too old for the API: use --no-api.")
+        return
+    line(True, f"FPVTrackside web API at {args.host}")
+    ev = api.get("/event")
+    line(True, f"Open event: '{ev.get('name')}' ({ev.get('pilotCount')} pilots, {ev.get('laps')} laps)")
+    try:
+        ts = api.get("/app").get("timingSystems") or []
+    except Exception:
+        ts = None
+    if ts is None:
+        print(" ?    Timing systems: couldn't read them (needs the FPVTrackside window open).")
+    else:
+        dummy = [t for t in ts if t.get("type") == "Dummy"]
+        others = [t.get("type") for t in ts if t.get("type") != "Dummy"]
+        line(bool(dummy), "Dummy timer configured" + (f" (also: {', '.join(others)})" if others else ""),
+             "Timing settings -&gt; Add -&gt; Dummy. Leave 'Generate random laps' off for the scripted operator.")
+        if dummy:
+            line(all(t.get("connected") for t in dummy), "Dummy timer connected", "Reconnect timing systems in FPVTrackside.")
+    print(" --   Can't check from here: 'Generate random laps' must be OFF, and keyboard shortcuts ON (default).")
+    print("      Run --test-keys once to prove the key presses reach FPVTrackside.")
+    print("\nAll set." if ok else "\nFix the items marked FIX, then run --check again.")
+
+
+# ------------------------------------------------- race setup drill -----
+CALLSIGNS = ["Ashfall", "Barnstorm", "Bitflip", "Cobalt", "Dervish", "Draftline", "Ember", "Flux", "Gatecrash",
+             "Halyard", "Ironwood", "Jetsam", "Kestrel", "Lumen", "Mesa", "Nitro", "Overpass", "Pinwheel", "Quill",
+             "Ricochet", "Sidewinder", "Tumbleweed", "Updraft", "Vortex", "Wren", "Yucca", "Zephyr", "Arroyo",
+             "Chamisa", "Petrichor", "Redline", "Sunspot"]
+
+
+def make_brief(args):
+    chans = [c.strip().upper() for c in args.channels.split(",")]
+    names = random.sample(CALLSIGNS, random.randint(5, 9) + random.randint(4, 8))
+    nn = random.randint(5, 9)
+    brief = dict(laps=args.laps, channels=chans, packs_q=args.packs_q, packs_f=args.packs_f,
+                 pack_limit=args.packs_q + args.packs_f, novice=sorted(names[:nn]), pro=sorted(names[nn:]),
+                 heat_minutes=args.heat_minutes, made=f"{datetime.now():%Y-%m-%d %H:%M}")
+    if random.random() &lt; 0.7:                                     # one pilot whose VTX can't do one channel
+        brief["vtx_limit"] = {"pilot": random.choice(names), "cannot": random.choice(chans)}
+    return brief
+
+
+def print_brief(b):
+    n = len(b["novice"]) + len(b["pro"])
+    print(f"""
+================ RACE SETUP DRILL ({b['made']}) ================
+Club race day, {n} pilots in two classes. Build it in FPVTrackside by hand.
+
+1. Create a NEW empty event (File/Events -&gt; new), and open it.
+2. Event settings: {b['laps']} laps per race. Channels: {' '.join(b['channels'])} only.
+   Pack limit: {b['pack_limit']} ({b['packs_q']} qualifying + {b['packs_f']} finals packs per pilot).
+3. Add these pilots:
+   Novice ({len(b['novice'])}): {', '.join(b['novice'])}
+   Pro    ({len(b['pro'])}): {', '.join(b['pro'])}
+4. Build qualifying ROUND 1 only:
+   - every pilot flies exactly once;
+   - novices and pros never share a heat (one round or one per class, your call);
+   - as few heats as possible, sizes balanced, nobody flies alone;
+   - no channel used twice in a heat.""")
+    if b.get("vtx_limit"):
+        v = b["vtx_limit"]
+        print(f"""5. At check-in, {v['pilot']} tells you their VTX can't tune to {v['cannot']}.""")
+    print("=" * 66)
+
+
+def grade_setup(api, b):
+    try:
+        m = api.get("/meeting?laps=false")
+    except Exception as e:
+        print(f"Couldn't read the event: {e}"); return
+    ev, score, total = m.get("event") or {}, 0, 0
+    def item(good, text, why=""):
+        nonlocal score, total
+        total += 1; score += bool(good)
+        print(f" {'OK  ' if good else 'MISS'} {text}" + (f"  ({why})" if why and not good else ""))
+
+    print(f"\n== Grading event '{ev.get('name')}'")
+    item(ev.get("laps") == b["laps"], f"{b['laps']} laps", f"event has {ev.get('laps')}")
+    have = sorted(c.get("label", "").upper() for c in ev.get("channels") or [])
+    item(have == sorted(b["channels"]), f"channels {' '.join(b['channels'])}", f"event has {' '.join(have) or 'none'}")
+    item(ev.get("packLimit") == b["pack_limit"], f"pack limit {b['pack_limit']}", f"event has {ev.get('packLimit')}")
+
+    cls = {n.lower(): "Novice" for n in b["novice"]}; cls.update({n.lower(): "Pro" for n in b["pro"]})
+    nice = {n.lower(): n for n in b["novice"] + b["pro"]}
+    nm = lambda xs: ", ".join(nice.get(x, x) for x in xs)
+    in_event = {p["name"].strip().lower() for p in m.get("pilots") or []}
+    missing = [n for n in cls if n not in in_event]
+    extra = [p for p in in_event if p not in cls]
+    item(not missing, f"all {len(cls)} pilots added", "missing: " + nm(missing))
+    if extra: print(f"      note: pilots not on the brief are in the event: {', '.join(sorted(extra))}")
+
+    races = [r for r in m.get("races") or [] if r.get("state") == "pending" and r.get("pilots")]
+    if not races:
+        item(False, "round 1 heats built", "no unflown races with pilots found"); print(f"\nScore {score}/{total}"); return
+    seats = [(r, p["name"].strip().lower(), (p.get("channel") or {}).get("label", "").upper()) for r in races for p in r["pilots"]]
+    count = {}
+    for _, n, _ in seats: count[n] = count.get(n, 0) + 1
+    twice = [n for n, c in count.items() if c &gt; 1]
+    unseated = [n for n in cls if n not in count]
+    item(not twice and not unseated, "every pilot flies exactly once",
+         "; ".join(x for x in [("twice: " + nm(twice)) if twice else "", ("not seated: " + nm(unseated)) if unseated else ""] if x))
+
+    mixed, dup, offset, sizes = [], [], [], {"Novice": [], "Pro": []}
+    for r in races:
+        rc = {cls.get(p["name"].strip().lower(), "?") for p in r["pilots"]}
+        if len(rc - {"?"}) &gt; 1: mixed.append(r.get("name"))
+        labels = [(p.get("channel") or {}).get("label", "").upper() for p in r["pilots"]]
+        if len(labels) != len(set(labels)): dup.append(r.get("name"))
+        offset += [f"{r.get('name')}:{l}" for l in labels if l not in b["channels"]]
+        k = (rc - {"?"}).pop() if len(rc - {"?"}) == 1 else None
+        if k: sizes[k].append(len(r["pilots"]))
+    item(not mixed, "no heat mixes novices and pros", "mixed: " + ", ".join(mixed))
+    item(not dup, "no channel used twice in a heat", "in: " + ", ".join(dup))
+    item(not offset, "only the brief's channels used", ", ".join(offset))
+    seat_max = len(b["channels"])
+    for k, roster in (("Novice", b["novice"]), ("Pro", b["pro"])):
+        s = sizes[k]
+        need = -(-len(roster) // seat_max)
+        good = s and len(s) == need and max(s) - min(s) &lt;= 1 and min(s) &gt;= 2
+        item(good, f"{k}: {need} balanced heats for {len(roster)} pilots",
+             f"you have heats of {sorted(s, reverse=True) or 'none'}")
+    v = b.get("vtx_limit")
+    if v:
+        got = [c for _, n, c in seats if n == v["pilot"].lower()]
+        item(got and v["cannot"] not in got, f"{v['pilot']} not on {v['cannot']}", f"seated on {', '.join(got) or 'nothing'}")
+
+    heats = sum(-(-len(x) // seat_max) for x in (b["novice"], b["pro"]))
+    hrs = heats * b["packs_q"] * b["heat_minutes"] / 60
+    print(f"\nScore {score}/{total}")
+    print(f"Planning check: {heats} heats per round x {b['packs_q']} qualifying rounds = {heats * b['packs_q']} heats;"
+          f" at about {b['heat_minutes']:g} min each that's {hrs:.1f} h before finals.")
+    if hrs &gt; 6:
+        print("  That's a long day. Would fewer qualifying rounds, or a hard turnaround target, fit your venue?")
+
+
+def setup_drill(args):
+    api = Api(args.host)
+    if not api.alive():
+        sys.exit(f"The setup drill needs FPVTrackside's web API at {args.host}. Run --check for help.")
+    if args.regrade:
+        try:
+            b = json.load(open(args.brief, encoding="utf-8"))
+        except OSError:
+            sys.exit(f"No saved brief at {args.brief}. Start one with --setup-drill.")
+    else:
+        b = make_brief(args)
+        json.dump(b, open(args.brief, "w", encoding="utf-8"), indent=1)
+    print_brief(b)
+    while True:
+        a = input("\nPress Enter to grade what you've built (q to quit)... ").strip().lower()
+        if a == "q": break
+        grade_setup(api, b)
+
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Automated race operator for FPVTrackside's Dummy timer.")
+    ap.add_argument("--host", default="http://localhost:8080", help="FPVTrackside web server")
+    ap.add_argument("--no-api", action="store_true", help="don't use the web server")
+    ap.add_argument("--pilots", type=int, default=4, help="pilots per heat (no-api mode)")
+    ap.add_argument("--laps", type=int, default=3, help="laps per race (no-api mode)")
+    ap.add_argument("--lap", type=float, default=15.0, help="typical lap time, seconds")
+    ap.add_argument("--spread", type=float, default=3.0, help="lap time variation, seconds")
+    ap.add_argument("--level", type=int, choices=[1, 2, 3], default=2)
+    ap.add_argument("--window", default="FPVTrackside", help="text in the FPVTrackside window title")
+    ap.add_argument("--log", default="drill_log.csv")
+    ap.add_argument("--seed", type=int)
+    ap.add_argument("--dry-run", action="store_true", help="print the plan, press nothing")
+    ap.add_argument("--test-keys", action="store_true", help="press Alt+Numpad0 once after 5 s")
+    g = ap.add_argument_group("setup")
+    g.add_argument("--check", action="store_true", help="check that the drill setup is ready")
+    g.add_argument("--setup-drill", action="store_true", help="new race-setup brief: build it, then get graded")
+    g.add_argument("--regrade", action="store_true", help="grade against the saved brief again")
+    g.add_argument("--brief", default="setup_brief.json", help="where the brief is saved")
+    g.add_argument("--channels", default="R1,R3,R6,R8", help="channel set for the brief")
+    g.add_argument("--packs-q", type=int, default=24, help="qualifying packs per pilot")
+    g.add_argument("--packs-f", type=int, default=6, help="finals packs per pilot")
+    g.add_argument("--heat-minutes", type=float, default=3.0, help="minutes per heat incl. turnaround")
+    args = ap.parse_args()
+    if args.seed is not None: random.seed(args.seed)
+
+    if args.check:
+        return setup_check(args)
+    if args.setup_drill or args.regrade:
+        return setup_drill(args)
+
+    if not IS_WIN and not args.dry_run:
+        sys.exit("Key presses only work on Windows. Use --dry-run to see the plan.")
+    if args.test_keys:
+        print("Start a race in FPVTrackside and click into its window. Pressing Alt+Numpad0 in 5 s...")
+        time.sleep(5); print("sent" if press(0, args) else "not sent"); return
+
+    api = None
+    if not args.no_api:
+        api = Api(args.host)
+        if not api.alive():
+            sys.exit(f"No FPVTrackside API at {args.host}. Turn on Settings -&gt; Web -&gt; Auto start HTTP Server, or use --no-api.")
+        ev = api.get("/event")
+        print(f"Connected to FPVTrackside: event '{ev.get('name')}', {ev.get('laps')} laps.")
+
+    print("Ctrl+C to quit. Select a race in FPVTrackside and start it when ready.")
+    try:
+        while True:
+            run_heat(args, api)
+            if api:
+                print("\nWaiting for the next race to be selected...")
+                while api.get("/race-control")["state"] in ("running", "finished"):
+                    time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nBye.")
+    except urllib.error.URLError as e:
+        sys.exit(f"Lost FPVTrackside: {e}")
+
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+  </details></div>
+
+  <div class="opt"><h3>Race setup drill</h3>
+  <p>Practise building a race day from scratch. The script hands you a brief, you build the event by hand in FPVTrackside, and the script reads the event back and grades it.</p>
+  <ol>
+    <li>Run <code>python solo_operator.py --setup-drill</code>. It prints a new brief: 9–17 pilots split into Novice and Pro, the laps, the channel set and a pack limit (24 qualifying plus 6 finals packs per pilot by default). Usually one pilot also has a VTX that can't reach one of the channels.</li>
+    <li>In FPVTrackside, create a new empty event, set it up and build qualifying round 1.</li>
+    <li>Press Enter in the script window to be graded. You can fix mistakes and press Enter again as often as you like. <code>--regrade</code> reopens the saved brief later.</li>
+  </ol>
+  <div class="scroll"><table>
+    <tr><th>Graded</th><th>Passes when</th></tr>
+    <tr><td>Event settings</td><td>Laps, channels and pack limit match the brief</td></tr>
+    <tr><td>Roster</td><td>Every pilot on the brief is in the event</td></tr>
+    <tr><td>Seating</td><td>Every pilot flies exactly once in round 1</td></tr>
+    <tr><td>Classes</td><td>No heat mixes novices and pros</td></tr>
+    <tr><td>Channels</td><td>No channel repeats within a heat, and only the brief's channels are used</td></tr>
+    <tr><td>Heats</td><td>As few heats as possible per class, sizes within one of each other, no heat of one</td></tr>
+    <tr><td>VTX limit</td><td>The limited pilot isn't seated on the channel their VTX can't reach</td></tr>
+  </table></div>
+  <p>The script also does the planning sum: heats per round × qualifying rounds × minutes per heat. Change the assumptions with <code>--packs-q</code>, <code>--packs-f</code>, <code>--heat-minutes</code> and <code>--channels</code>. This drill needs the web API.</p></div>
+
+  <div class="opt"><h3>B. Dummy timer on its own, random laps</h3>
+  <ol>
+    <li>Add the Dummy timer and turn on <b>Generate random laps</b>.</li>
+    <li>Settings the code exposes, with their defaults: typical lap time 15 s, range 5 s, offset 5 s, <b>false read</b> 10%, fake failure rate 0%.</li>
+    <li>Raise the false read percentage and the fake failure rate to create ghost and missed laps. Draw cards between heats, and use the <kbd>Alt</kbd>+<kbd>Numpad</kbd> keys yourself for anything a card scripts.</li>
+  </ol>
+  <p>Downside: the random faults are realistic, but there are no scripted faults and nothing is graded. For solo drills, the scripted operator above is the better choice.</p></div>
+
+  <div class="opt"><h3>C. RotorHazard with mock nodes (to try later)</h3>
+  <ol>
+    <li>Run RotorHazard on a PC without hardware: <code>python server.py --mock-nodes 4</code>. You can also set <code>MOCK_NODES</code> in the GENERAL section of its config. Its docs say it falls back to simulated nodes when it finds no hardware.</li>
+    <li>The mock signal setting can generate random crossings. The <b>+ Lap</b> button on the RotorHazard Run page adds a lap by hand, so an operator could drive it from a phone browser.</li>
+    <li>Connect FPVTrackside to it as a RotorHazard timer.</li>
+  </ol>
+  <p>Unverified: whether FPVTrackside accepts a mock RotorHazard server as a normal timer. Try it before relying on it. The advantage is that the operator works from a phone rather than the race laptop.</p></div>
+
+  <h3>FPVTrackside controls the cards rely on</h3>
+  <div class="scroll"><table>
+    <tr><th>Action</th><th>How</th><th>Source</th></tr>
+    <tr><td>Throw out a lap</td><td>Ctrl-click the lap, or right-click it and choose Disqualify</td><td>Manual</td></tr>
+    <tr><td>Add a missed lap</td><td>Right-click the pilot's lap bar and add a lap</td><td>Manual (read in summary only)</td></tr>
+    <tr><td>Edit a lap time</td><td>Click the lap</td><td>Manual (read in summary only)</td></tr>
+    <tr><td>Add a pilot to the current race</td><td>Drag the pilot onto the Live tab</td><td>Manual</td></tr>
+    <tr><td>Swap two pilots' channels</td><td>On the Live tab, drag one pilot onto another</td><td>Manual</td></tr>
+    <tr><td>Change the line-up</td><td>Refused while a race is running (the UI was not checked)</td><td>REST API doc</td></tr>
+    <tr><td>Mark a DNF</td><td>No DNF control found. Laps completed stand.</td><td>Not found</td></tr>
+  </table></div>
+
+  <h3>Later: driving FPVTrackside directly</h3>
+  <p>FPVTrackside has a local REST API at <code>http://&lt;laptop&gt;:8080/api/v1</code>, with an interactive console at <code>/api/v1/docs</code>. Open that console to check whether your build has the API. Besides reading race state, which the scripted operator already does, the API can do the following:</p>
+  <ul>
+    <li>Add pilots, remove them and change their seats between heats. This suits the cards in "Exits &amp; entries" and "Quads &amp; channels".</li>
+    <li>Start and stop races, once the second checkbox, "HTTP Server race controls enabled", is on.</li>
+    <li>Add or throw out laps. Laps added this way are stamped "Manual", so it suits setting up a drill rather than hiding a fault.</li>
+  </ul>
+  <p>The API is plain HTTP with no HTTPS, and anyone on the network can read from it. Keep it on the venue network.</p>
+</main>
+
+<script>
+{
+const CATS={
+  timing:{n:"Timing faults",c:"#0057ff"},
+  control:{n:"Race control",c:"#e10600"},
+  roster:{n:"Exits & entries",c:"#7a3cff"},
+  swap:{n:"Quads & channels",c:"#d96a00"},
+  field:{n:"Field & conditions",c:"#4d5a66"}
+};
+const K=s=>s.replace(/\[(.+?)\]/g,'<kbd>$1</kbd>');
+const D=[
+{id:"t1",cat:"timing",lvl:1,t:"Ghost lap",set:"Four-pilot heat, three laps.",see:"Lap 2: Pilot 2 is shown with a 1.4 s lap. Everyone else is running about 15 s.",op:["About a second after Pilot 2's real lap 2, fire Pilot 2's key a second time."],todo:["Notice the impossible lap time while the race is still running.","Throw out the false crossing (Ctrl-click) so the two laps merge back into one.","Check the result order before you announce it."],deb:["A sub-2-second lap on a 15-second track is a false read, with no judgment call needed. Fix it while it's live, so the pilot doesn't see a wrong position in their goggles.","Note any lane that keeps double-counting. Its gain or threshold probably needs tuning on real hardware."]},
+{id:"t2",cat:"timing",lvl:1,t:"Missed lap",set:"Four-pilot heat, three laps.",see:"Pilot 3's second lap shows 31 s. Their others are about 15 s. The spotter saw them fly clean through the start gate.",op:["Don't fire Pilot 3's key on lap 2. Resume normally on lap 3."],todo:["Confirm with the spotter or the video before changing anything.","Add the missed crossing at roughly the right time.","Write down that you corrected it and why."],deb:["Add a lap only on evidence: a spotter call, DVR or the video feed. A lap time that merely looks too long is not enough by itself.","When the timer and good evidence disagree, the evidence decides. Apply the same standard to every pilot."]},
+{id:"t3",cat:"timing",lvl:2,t:"Timer goes dead mid-heat",set:"Four-pilot heat, three laps.",see:"At 0:35 every lane stops counting. The pilots are still flying and can't tell anything is wrong.",op:["At 0:35, stop firing all keys. Wait 20 s, then resume on one lane only."],todo:["Decide now whether to let the heat finish or abort and re-fly.","If it continues: assign someone to call laps by eye or from video, and tell them which lane each person watches.","Announce your decision to the pilots and the pits."],deb:["The usual answer is a re-fly when the data can't be trusted. Hand-reconstructing a four-pilot race is slow and invites disputes.","Settle your rule before race day. A common one: lose timing before the leader's lap 1 and the heat is re-flown; lose it late with good video and the heat is reconstructed."]},
+{id:"t4",cat:"timing",lvl:2,t:"Laps on the wrong lane",set:"Four-pilot heat.",see:"Pilot 1 crashed in the first corner, yet Pilot 1's lane keeps adding laps. Pilot 4's lane has been silent since the start.",op:["After the crash call, fire Pilot 4's laps on Pilot 1's key."],todo:["Work out that the pilots and channels are crossed. Either the line-up is wrong or the VTX is on the wrong frequency.","Finish the heat, then fix the results: throw out the crossings on lane 1 and add them on lane 4.","Before the next heat, find the cause: a wrong assignment or a VTX on the wrong channel."],deb:["A crashed quad that keeps scoring is the classic tell that channels are crossed.","Prevent it at staging: every pilot reads back their assigned channel and shows their VTX setting before arming."]},
+{id:"t5",cat:"timing",lvl:3,t:"Photo finish against the spotter",set:"Final heat, two pilots fighting for P1.",see:"The timer puts Pilot 2 ahead of Pilot 3 by 0.08 s. Your finish-line spotter says Pilot 3 crossed first.",op:["Fire Pilot 2's key, then Pilot 3's straight after, on the final lap."],todo:["Check whether you have DVR or any video of the line.","With no clearer evidence, decide which source wins and announce it.","Record the call."],deb:["At 80 ms the timer, measuring RF peaks, is usually more reliable than a human eye. Overrule it only with video.","A timer measures where the signal peaks, which isn't exactly the line. Close finishes are a known limit, so say in your pilots' briefing that the timer decides close finishes."]},
+{id:"t6",cat:"timing",lvl:2,t:"A lane misses half its laps",set:"Four-pilot heat.",see:"Pilot 4 is clearly lapping well, but only about every other lap registers.",op:["Fire only every other lap on Pilot 4's key."],todo:["Correct the laps after the heat, using video.","Before the next heat: is Pilot 4's VTX in pit mode or on 25 mW? Check the antenna and the frequency.","Check whether Pilot 4's next heat needs a re-fly or just a correction."],deb:["A lane that misses intermittently usually means low VTX power or pit mode left on, not a timer fault. Check the quad first.","Fix the cause before the next heat. Otherwise every heat that pilot flies needs correcting."]},
+
+{id:"c1",cat:"control",lvl:1,t:"Jumped start",set:"Four-pilot heat.",see:"Pilot 1 launches clearly before the start tone. The others hold until the tone.",op:["(No timer script.) Say the call out loud as soon as the race starts."],todo:["Decide straight away: stop and restart, or let it run with a penalty.","Announce the call clearly to every pilot.","Apply the same standard you'd use in the final."],deb:["Restarting a jumped start costs a minute and avoids a protest. A penalty only works if it's published and easy to apply.","Whatever your rule is, say it in the pilots' meeting, before anyone flies."]},
+{id:"c2",cat:"control",lvl:2,t:"Pile-up at gate one",set:"Four-pilot heat.",see:"Three of the four quads go down at the first gate within about 4 s of the start. One pilot is still flying.",op:["Fire laps for Pilot 2 only. Stop firing for the others."],todo:["Apply your first-corner restart rule if you have one.","If you restart, cancel the race in FPVTrackside and restage.","If you don't, let the race run and score it as flown."],deb:["Many clubs restart for a first-gate pile-up, because nobody has really raced yet. Some don't, and both are defensible.","What matters is publishing the rule beforehand and applying it the same way every time. Inventing one on the spot is what gets you an argument."]},
+{id:"c3",cat:"control",lvl:1,t:"Crash out (DNF)",set:"Four-pilot heat, three laps.",see:"Pilot 1 crashes on lap 2 and can't get back up.",op:["Stop firing Pilot 1's key after lap 1."],todo:["Let the heat finish. Do not send anyone onto the course while other quads are flying.","After the finish: all quads disarmed, then retrieval.","Score it: Pilot 1 is ranked by laps completed."],deb:["FPVTrackside has no DNF button, as far as we could verify. Laps completed stand, which is what you want.","Retrieval happens only once the heat is over and every quad on the course is disarmed. Nobody walks out mid-heat."]},
+{id:"c4",cat:"control",lvl:2,t:"Flyaway",set:"Four-pilot heat.",see:"Pilot 3 loses video and the quad drifts toward the pits, still armed.",op:["Stop firing all keys. Call \"Abort\" out loud."],todo:["Abort the heat immediately: all pilots land and disarm.","Make sure the pits know, and keep people clear until the quad is down and disarmed.","Cancel the race in FPVTrackside and restage for a re-fly."],deb:["Safety comes ahead of any result. A clean abort call is part of the job, not a failure of it.","Find out why before the re-fly: failsafe settings, the antenna, a hot VTX in the pits. If it's that quad's failsafe, it does not fly again until it's fixed."]},
+{id:"c5",cat:"control",lvl:2,t:"Missed gate",set:"Four-pilot heat, three laps.",see:"Your spotter reports that Pilot 2 skipped gate 4 on lap 2.",op:["Fire Pilot 2's lap 2 noticeably faster than their others."],todo:["Confirm the call with the spotter after the heat.","Apply your rule. Usually the lap with the missed gate is thrown out.","Tell the pilot why."],deb:["The suspiciously quick lap backs up the spotter but isn't proof by itself.","Common practice: a pilot who misses a gate either goes back and flies it or the lap doesn't count. Publish whichever rule you use."]},
+{id:"c6",cat:"control",lvl:3,t:"Downed quad on the racing line",set:"Heat 4 is in the air. Heat 5 is staged.",see:"A crashed quad from heat 4 sits right in front of gate 2, still beeping, and is probably still armed.",op:["Let heat 4 run to the end."],todo:["Finish heat 4. Hold heat 5.","Retrieve: owner confirms it's disarmed, or the battery comes out on the course.","Release heat 5 only once the course is clear."],deb:["Holding the next heat for a minute is always cheaper than a quad striking an armed wreck or a person.","Have a standard retrieval call so you never have to make one up."]},
+
+{id:"r1",cat:"roster",lvl:1,t:"Withdrawal after round 2",set:"Event with 12 pilots in three heats of 4.",see:"After round 2, a pilot tells you their frame is broken and they have no backup. They're out for the day.",op:["(No timer script.)"],todo:["Take the pilot off the remaining rounds. Removing them keeps the races they've already flown.","Choose: leave that heat at 3, or rebalance the heats.","Announce the change to the pits before the next round."],deb:["A heat of 3 is usually fine. Rebalancing in the middle of a round causes more confusion than it solves.","Their results so far stand. Treat any later rounds they miss according to your published scoring."]},
+{id:"r2",cat:"roster",lvl:2,t:"Late arrival",set:"Round 1 is done.",see:"A registered pilot arrives just as round 2 is about to stage.",op:["(No timer script.)"],todo:["Check your event rules: can a late pilot still join?","If yes: add the pilot and seat them in a heat with an open channel.","Record how round 1 counts for them, such as zero or no result, and tell them."],deb:["Decide the late-arrival rule when you publish the event, not when the pilot walks up.","Seat them in the heat with an open channel that causes the least channel conflict, not the heat that happens to be called next."]},
+{id:"r3",cat:"roster",lvl:1,t:"No-show at staging",set:"Heat 3 is called.",see:"Pilot 3 isn't at the pilot stand. Nobody in the pits knows where they are.",op:["(No timer script.)"],todo:["Make a final call over the PA with a short countdown.","Then fly heat 3 without them, or swap heat 3 and heat 4 if your rules allow.","Record the missed heat."],deb:["Published call times keep the event moving. Don't hold a heat open indefinitely for one pilot.","Swapping heat order costs other pilots their recharge time, so use it sparingly."]},
+{id:"r4",cat:"roster",lvl:3,t:"Forfeit in the bracket",set:"Elimination bracket, semifinal.",see:"A pilot who qualified for the semi has to leave because of a family emergency.",op:["(No timer script.)"],todo:["Decide: run the semi a pilot short, or move up the next-best qualifier.","Update the bracket in FPVTrackside.","Tell everyone affected before the semi stages."],deb:["Moving up the next qualifier is common and fair if your rules allow it. Running short is simpler. Just pick one rule and keep it.","Check how the change affects channel assignments: the replacement pilot inherits the open lane, not their own usual channel."]},
+{id:"r5",cat:"roster",lvl:2,t:"Back in on a borrowed quad",set:"Mid-event.",see:"The pilot who withdrew earlier has borrowed a friend's spare and wants back in.",op:["(No timer script.)"],todo:["Decide whether re-entry is allowed.","If it is, check the borrowed quad's VTX channel and failsafe before it flies.","Add the pilot back to the remaining rounds."],deb:["Nothing usually forbids re-entering with a different quad, but treat the borrowed quad as new equipment: check its channel and failsafe before it ever arms at the stand.","Make sure the friend who owns it isn't flying the same channel in another heat in a way that will interfere."]},
+{id:"r6",cat:"roster",lvl:2,t:"Heat of one",set:"After two withdrawals.",see:"Heat 4 is now down to one pilot.",op:["(No timer script.)"],todo:["Merge that pilot into another heat with an open channel.","Check the channel set for the heat they join.","Announce the new heat list."],deb:["A solo heat is really a time trial. It distorts results in head-to-head formats.","Merging is usually right. Just check the resulting channel set and how much turnaround time each pilot gets between heats."]},
+{id:"r7",cat:"roster",lvl:3,t:"Pilots swapped seats",set:"Four-pilot heat.",see:"Halfway through the heat you realise Pilots 1 and 2 are at each other's seats. Each is wearing goggles on the other's channel.",op:["Fire Pilot 2's real laps on Pilot 1's key, and the reverse."],todo:["Let the heat finish if it's safe. Both pilots are flying their own quads; only the seat is wrong.","Correct the results so each pilot gets the right laps.","Tighten staging: pilots read back their name and channel."],deb:["Pilots in the wrong seats is harmless for flying but scrambles scoring. Treat it as a staging failure, not a racing incident.","Labels on each seat with lane, colour and channel help more than any announcement."]},
+
+{id:"s1",cat:"swap",lvl:1,t:"Backup quad on a different channel",set:"Between heats.",see:"Pilot 2 crashed in round 1 and brings a backup quad to round 2. Its VTX is set to F4, not Pilot 2's assigned R2.",op:["(No timer script.)"],todo:["Preferred: have the pilot set the backup's VTX to R2.","If that can't be done: reassign channels and check that the heat's set still works.","Check the video before arming."],deb:["Changing the quad is cheaper than changing the heat. Pilots should arrive with spares set to their assigned channel.","Any reassignment has to be reflected in FPVTrackside before the race starts, or the laps will land on the wrong lane."]},
+{id:"s2",cat:"swap",lvl:2,t:"Digital backup in an analog heat",set:"Between heats.",see:"A pilot's backup quad uses a digital HD system. The heat is all analog.",op:["(No timer script.)"],todo:["Check that the digital system's frequency won't step on the analog channels.","Check that your timer actually detects that VTX reliably.","Decide whether it can fly in this heat or must be moved."],deb:["Digital video systems use their own channel plans and bandwidth. Don't assume one fits cleanly in an analog channel set.","A timer that doesn't reliably detect that VTX turns every lap into a manual correction. Test it in a practice pass first."]},
+{id:"s3",cat:"swap",lvl:2,t:"Swap quads mid-race?",set:"Four-pilot heat.",see:"Pilot 4 crashes on lap 1, runs to the pits, grabs a backup and asks to launch again.",op:["Stop firing Pilot 4's key at the crash."],todo:["Make the call: no relaunch.","Score Pilot 4 by laps completed.","Explain the call afterward."],deb:["In most race formats you don't swap equipment mid-heat. The race is the race.","The quad being swapped also brings an extra live VTX into the area, so even in practice it's a no."]},
+{id:"s4",cat:"swap",lvl:2,t:"Hot VTX in the pits",set:"Four-pilot heat.",see:"Pilot 3 suddenly loses video and crashes. A minute later you find someone in the pits had powered up a quad on R3.",op:["Stop firing Pilot 3's key mid-lap 2."],todo:["Call it right away: all VTX powered down in the pits.","Find the quad that caused it.","Give Pilot 3 a re-fly, or follow whatever your rule is."],deb:["A quad powered up in the pits during a race is one of the most common causes of video loss. The pit rule has to be repeated, not just written down.","A re-fly for the pilot whose video was knocked out is the usual fair outcome. The cause was outside their control."]},
+{id:"s5",cat:"swap",lvl:3,t:"Locked VTX causes a channel conflict",set:"Building round 3 heats.",see:"Two pilots in heat 2 have VTXs that can only use a limited set of channels, and both lists overlap the same channel.",op:["(No timer script.)"],todo:["Swap one of the pilots into a heat where their channel is open.","Check the new heat's channel set.","Note both pilots' limits so future rounds don't repeat it."],deb:["Learn each pilot's limits at check-in. They're far easier to plan around before round 1 than during round 3.","Swapping a pilot between heats is better than forcing a bad channel combination."]},
+
+{id:"f1",cat:"field",lvl:2,t:"Weather hold",set:"Mid-round.",see:"Wind gusts start pushing quads around badly in the middle of round 3. Light rain is on the way.",op:["(No timer script.)"],todo:["Call a hold. Finish or cancel the heat in the air.","Decide how round 3 resumes: heats already flown stand, and the rest fly later.","Announce a time for the next update."],deb:["Fairness: a round partly flown in very different conditions can distort results. Some clubs re-fly the whole round, others let flown heats stand.","Give people a time for the next update, so they aren't standing around waiting."]},
+{id:"f2",cat:"field",lvl:1,t:"Turnaround pressure",set:"Between heats.",see:"Pilots ask for more time between heats to charge batteries. You're already behind schedule.",op:["(No timer script.)"],todo:["Check the real turnaround: how many heats until each pilot flies again.","Decide whether to add a short charging break or reorder the heats.","Announce the new schedule."],deb:["Pilots who fly back-to-back heats (because of rebalancing) need extra time. Check your heat order after any roster change.","A short planned break is better than repeated unplanned ones."]},
+{id:"f3",cat:"field",lvl:3,t:"Power loss",set:"Mid-heat.",see:"The generator cuts out. The timer goes dark, and the laptop runs on its battery.",op:["Stop firing all keys."],todo:["Abort the heat and have all pilots land.","Check that the event data is intact. FPVTrackside keeps event data in an event database file.","Plan the restart: re-fly the interrupted heat."],deb:["Back up the event folder during the day, not only at the end.","Any heat interrupted by a power loss gets re-flown. There's no clean way to reconstruct it."]},
+{id:"f4",cat:"field",lvl:2,t:"Spectator in the flight area",set:"Four-pilot heat.",see:"A spectator walks into the flight area to take a photo while a heat is running.",op:["(No timer script.)"],todo:["Abort the heat at once.","Get the spectator out of the area.","Restage and re-fly once the area is clear."],deb:["People in the flight area stop the race, every time, with no judgment call involved.","Look at why it happened: barriers, signs, a marshal at the gap."]}
+];
+
+const KEY="rdd.v1";
+let st={marks:{},cats:Object.keys(CATS),lvls:[1,2,3],cur:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const pool=()=>D.filter(d=>st.cats.includes(d.cat)&&st.lvls.includes(d.lvl));
+
+function renderFilters(){
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" style="--c:${v.c}" aria-pressed="${st.cats.includes(k)}"><i></i>${v.n}</button>`).join("");
+  $("lvls").innerHTML=[1,2,3].map(l=>`<button class="chip" data-lvl="${l}" aria-pressed="${st.lvls.includes(l)}">${["Easy","Medium","Hard"][l-1]}</button>`).join("");
+}
+function pips(l){return `<span class="pips" aria-label="Difficulty ${l} of 3">${[1,2,3].map(i=>`<span class="${i<=l?"on":""}"></span>`).join("")}</span>`}
+function renderCard(anim){
+  const d=D.find(x=>x.id===st.cur);
+  if(!d){$("slot").innerHTML=`<div class="card"><div class="empty">Pick categories and a difficulty, then draw a card.</div></div>`;$("bOk").disabled=$("bWork").disabled=true;return}
+  const c=CATS[d.cat];
+  $("slot").innerHTML=`<article class="card${anim?" deal":""}" style="--c:${c.c}">
+    <div class="stripe"><span>${c.n}</span>${pips(d.lvl)}</div>
+    <div class="body">
+      <h2>${d.t}</h2>
+      <p class="setup"><b>Setup:</b> ${d.set}</p>
+      <p class="see">${d.see}</p>
+      <details class="sec"><summary>Operator script</summary><div class="op"><ul>${d.op.map(x=>`<li>${K(x)}</li>`).join("")}</ul></div></details>
+      <details class="sec"><summary>What the RD should do</summary><ol>${d.todo.map(x=>`<li>${x}</li>`).join("")}</ol></details>
+      <details class="sec"><summary>Debrief</summary><ul>${d.deb.map(x=>`<li>${x}</li>`).join("")}</ul></details>
+    </div></article>`;
+  $("bOk").disabled=$("bWork").disabled=false;
+  $("bOk").setAttribute("aria-pressed",st.marks[d.id]==="ok");
+  $("bWork").setAttribute("aria-pressed",st.marks[d.id]==="work");
+}
+function renderMeta(){
+  const p=pool(),done=p.filter(d=>st.marks[d.id]).length,ok=p.filter(d=>st.marks[d.id]==="ok").length,w=p.filter(d=>st.marks[d.id]==="work").length;
+  $("count").textContent=`${done} of ${p.length} cards worked`;
+  $("score").textContent=`${ok} handled · ${w} need work`;
+  $("prog").style.width=(p.length?done/p.length*100:0)+"%";
+  $("all").innerHTML=D.map(d=>`<li><button data-id="${d.id}" style="--c:${CATS[d.cat].c}"><span class="dot"></span><span>${d.t}</span><span class="st">${st.marks[d.id]==="ok"?"Handled":st.marks[d.id]==="work"?"Needs work":["Easy","Medium","Hard"][d.lvl-1]}</span></button></li>`).join("");
+}
+function draw(){
+  const p=pool();if(!p.length){st.cur=null;renderCard();return}
+  let fresh=p.filter(d=>!st.marks[d.id]&&d.id!==st.cur);
+  if(!fresh.length)fresh=p.filter(d=>st.marks[d.id]==="work"&&d.id!==st.cur);
+  if(!fresh.length)fresh=p.filter(d=>d.id!==st.cur);
+  if(!fresh.length)fresh=p;
+  st.cur=fresh[Math.floor(Math.random()*fresh.length)].id;save();renderCard(true);renderMeta();
+  $("slot").scrollIntoView({block:"nearest"});
+}
+function mark(v){if(!st.cur)return;st.marks[st.cur]=st.marks[st.cur]===v?undefined:v;if(!st.marks[st.cur])delete st.marks[st.cur];save();renderCard();renderMeta()}
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-cat]"),l=e.target.closest("[data-lvl]"),i=e.target.closest("[data-id]");
+  if(c){const k=c.dataset.cat;st.cats=st.cats.includes(k)?st.cats.filter(x=>x!==k):[...st.cats,k];save();renderFilters();renderMeta()}
+  if(l){const k=+l.dataset.lvl;st.lvls=st.lvls.includes(k)?st.lvls.filter(x=>x!==k):[...st.lvls,k];save();renderFilters();renderMeta()}
+  if(i){st.cur=i.dataset.id;save();renderCard(true);renderMeta();$("slot").scrollIntoView({behavior:"smooth",block:"start"})}
+});
+$("bDraw").addEventListener("click",draw);
+$("bOk").addEventListener("click",()=>mark("ok"));
+$("bWork").addEventListener("click",()=>mark("work"));
+$("bReset").addEventListener("click",()=>{st.marks={};save();renderCard();renderMeta()});
+
+{
+  const FK="rdd.firstrun";let fr={};try{fr=JSON.parse(localStorage.getItem(FK)||"{}")}catch(e){}
+  for(const c of document.querySelectorAll("#checks input")){c.checked=!!fr[c.dataset.k];c.addEventListener("change",()=>{fr[c.dataset.k]=c.checked;try{localStorage.setItem(FK,JSON.stringify(fr))}catch(e){}})}
+}
+$("bCopy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("script").textContent);$("copyMsg").textContent="Copied."}
+  catch(e){const r=document.createRange();r.selectNodeContents($("script"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Copy blocked here. The script is selected: press Ctrl+C."}
+});
+function route(){
+  const s=location.hash==="#setup";
+  $("deck").hidden=s;$("setup").hidden=!s;
+  $("nDeck").toggleAttribute("aria-current",!s);$("nSetup").toggleAttribute("aria-current",s);
+  if(!s)$("nDeck").setAttribute("aria-current","page");else $("nSetup").setAttribute("aria-current","page");
+}
+addEventListener("hashchange",route);
+if(!st.cur||!D.find(d=>d.id===st.cur))st.cur=D[0].id;
+renderFilters();renderCard();renderMeta();route();
+}
+</script>
+</body>
+</html>
